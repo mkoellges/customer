@@ -5,9 +5,10 @@ metadata:
   namespace: example-app-production
 spec:
   parentRefs:
-    - name: http
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: edge
       namespace: kgateway-system
-      sectionName: http
   hostnames:
     - www.koellgma.de
   rules:
@@ -16,5 +17,8 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: my-nginx
+        - group: ""
+          kind: Service
+          name: my-nginx
           port: 80
+          weight: 1
