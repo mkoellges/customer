@@ -6,8 +6,8 @@ metadata:
 spec:
   project: customer
   source:
-    repoURL: https://gitlab.com/she-ag/tools/kind/customer.git
-    targetRevision: mkoellges
+    repoURL: https://github.com/mkoellges/customer
+    targetRevision: main
     path: k8s/overlay/staging
   destination:
     server: https://kubernetes.default.svc
