@@ -186,9 +186,10 @@ There is no stored yearly salary. It is always computed as
 is its own average, not the yearly average divided by twelve. Those differ as
 soon as people are paid over 13 or 14 months.
 
-Schema and seed data live in this repository, under `k8s/database/staging` and
-`k8s/database/production`, deployed by their own ArgoCD Applications. They belong
-to the app, not to the cluster it runs on.
+The CNPG cluster, its MinIO backup target, roles, credentials, schema and seed
+data all live in this repository under `k8s/database`. The cluster resources are
+deployed by `database-cluster`; staging and production each have their own ArgoCD
+Application for the corresponding `Database`, schema and seed job.
 
 They stay in namespace `databases` even so. The `Database` resource has to sit
 beside its CNPG `Cluster`, and the seed job needs the credentials of `manni`, who
@@ -199,10 +200,10 @@ The two schemas are identical. The seed job issues the `GRANT`, using the role
 from its `APP_ROLE` variable, so the SQL cannot drift between the environments. A
 test compares the two ConfigMaps.
 
-The roles themselves stay in the gitops repository, in the `Cluster` resource.
-CloudNativePG manages roles as part of the cluster definition, so they cannot
-move. The one time migration that added `abteilung` to the already running
-database is `docs/migrations/2026-08-13-add-abteilung.sql` there.
+CloudNativePG manages the roles in `k8s/database/cluster/cluster.yaml`. Their
+password Secrets sit beside the cluster in `credentials.yaml`. The one time
+migration that added `abteilung` to the already running database is
+`docs/migrations/2026-08-13-add-abteilung.sql`.
 
 ## Charts
 
@@ -307,8 +308,9 @@ docker run --rm -v "$PWD":/w -w /w registry.k8s.io/kustomize/kustomize:v5.4.3 \
 
 ### The database secrets are copies
 
-Each overlay has a `db-secret.yaml` repeating the password that the gitops
-repository holds in namespace `databases`. Kubernetes secrets do not cross
+Each overlay has a `db-secret.yaml` repeating the password that
+`k8s/database/cluster/credentials.yaml` holds in namespace `databases`.
+Kubernetes secrets do not cross
 namespaces, so a pod in `example-app-staging` cannot read the original. They have
 to be kept in step by hand; when they drift, the app fails to authenticate.
 
@@ -318,12 +320,12 @@ Build a tag, put it in the staging overlay, let it run. When it has proven
 itself, put the same tag in the production overlay. Nothing else differs between
 the two, so a release is one line in one file.
 
-Both databases get their schema and seed rows from the gitops repository, from
-`db-example-app-test-schema-configmap.yaml` and
-`db-example-app-prod-schema-configmap.yaml`. The two files are identical except
-for the role named in the `GRANT` at the end. The app cannot create tables by
-design, so those files are the only thing that builds the schema: a cluster
-rebuilt without them comes back with an empty database.
+Both databases get their schema and seed rows from this repository, from
+`k8s/database/staging/schema-configmap.yaml` and
+`k8s/database/production/schema-configmap.yaml`. The app cannot create tables by
+design, so these files and their seed jobs are the only things that build the
+schema: a cluster rebuilt without them comes back with empty application
+databases.
 
 ## Still to do
 

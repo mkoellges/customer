@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgresql-01-aws-config
+  namespace: databases
+data:
+  config: |
+    [default]
+    region = us-east-1
+
+    s3 =
+      addressing_style = path

@@ -1,0 +1,12 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: postgresql-01-daily-1100
+  namespace: databases
+spec:
+  cluster:
+    name: postgresql-01
+  schedule: "0 0 11 * * *"
+  backupOwnerReference: cluster
+  immediate: false
+  suspend: false

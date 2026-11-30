@@ -19,7 +19,7 @@ metadata:
 spec:
   project: customer
   source:
-    repoURL: https://github.com/mkoellges/customer
+    repoURL: https://github.com/mkoellges/customer.git
     targetRevision: main
     path: k8s/database/staging
   destination:
@@ -39,7 +39,7 @@ metadata:
 spec:
   project: customer
   source:
-    repoURL: https://github.com/customer.git
+    repoURL: https://github.com/mkoellges/customer.git
     targetRevision: main
     path: k8s/database/production
   destination:

@@ -15,7 +15,7 @@ spec:
   owner: manni
   cluster:
     name: postgresql-01
-  # The databases-cnpg application runs with prune: true. "retain" keeps the
+  # The staging-db application runs with prune: true. "retain" keeps the
   # database alive if this manifest ever disappears from git, so a stray prune
   # cannot drop it together with its data.
   databaseReclaimPolicy: retain

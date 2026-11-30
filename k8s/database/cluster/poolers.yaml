@@ -1,0 +1,47 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: postgresql-01-pgbouncer-rw
+  namespace: databases
+spec:
+  cluster:
+    name: postgresql-01
+  type: rw
+  instances: 1
+  pgbouncer:
+    poolMode: session
+    parameters:
+      max_client_conn: "2000"
+      default_pool_size: "50"
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: postgresql-01-pgbouncer-ro
+  namespace: databases
+spec:
+  cluster:
+    name: postgresql-01
+  type: ro
+  instances: 1
+  pgbouncer:
+    poolMode: session
+    parameters:
+      max_client_conn: "2000"
+      default_pool_size: "50"
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: postgresql-01-pgbouncer-r
+  namespace: databases
+spec:
+  cluster:
+    name: postgresql-01
+  type: ro
+  instances: 1
+  pgbouncer:
+    poolMode: session
+    parameters:
+      max_client_conn: "2000"
+      default_pool_size: "50"
