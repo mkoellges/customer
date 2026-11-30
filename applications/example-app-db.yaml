@@ -39,8 +39,8 @@ metadata:
 spec:
   project: customer
   source:
-    repoURL: https://githu8b.com/customer.git
-    targetRevision: mkoellges
+    repoURL: https://github.com/customer.git
+    targetRevision: main
     path: k8s/database/production
   destination:
     server: https://kubernetes.default.svc
