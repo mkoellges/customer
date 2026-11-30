@@ -11,7 +11,10 @@
     <div class="page login">
       <img class="login-logo" src="logo.png" alt="">
       <h1>Anmelden</h1>
-      <div class="meta" id="meta"></div>
+      <p class="meta" id="meta" hidden>
+        Umgebung: <span class="stage" id="login-stage"></span>
+        · Node: <span class="node" id="login-node"></span>
+      </p>
       <div class="notice" id="notice" hidden></div>
       <form class="edit" id="login-form">
         <label>Benutzername<input name="login" type="text" autocomplete="username" required autofocus></label>
@@ -20,6 +23,6 @@
       </form>
     </div>
   </div>
-  <script src="login.js?v=4.1.0"></script>
+  <script src="login.js?v=2"></script>
 </body>
 </html>

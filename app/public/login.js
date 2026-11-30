@@ -5,8 +5,9 @@ async function meta() {
   const r = await fetch('/api/meta');
   if (!r.ok) return;
   const m = await r.json();
-  document.querySelector('#meta').innerHTML =
-    `Stage <span class="stage">${m.stage}</span> · Node <span class="node">${m.hostname}</span>`;
+  document.querySelector('#login-stage').textContent = m.stage;
+  document.querySelector('#login-node').textContent = m.hostname;
+  document.querySelector('#meta').hidden = false;
 }
 
 document.querySelector('#login-form').addEventListener('submit', async (e) => {
