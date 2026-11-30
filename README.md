@@ -82,19 +82,18 @@ to be exposed anywhere real, and the login does not change that.
 
 ## Configuration
 
-| Variable | Meaning |
-| --- | --- |
-| `PGHOST`, `PGPORT`, `PGDATABASE` | database to talk to |
-| `PGUSER`, `PGPASSWORD` | the `example_app` role and its password |
-| `PGSSLMODE` | `disable` locally; anything else means TLS without certificate check |
-| `PORT` | listen port, default 8080 |
-| `STAGE` | shown in the header |
-| `SESSION_SECRET` | signs the session cookie; the app refuses to start without it, and both replicas need the same value |
-| `COOKIE_INSECURE` | set for the local run and the container test, which serve plain HTTP; unset in the cluster, where the cookie needs TLS |
-| `NODE_OPTIONS`, `OTEL_*` | tracing, see [Tracing](#tracing); set in both overlays |
+| Variable                         | Meaning                                                                                                                |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `PGHOST`, `PGPORT`, `PGDATABASE` | database to talk to                                                                                                    |
+| `PGUSER`, `PGPASSWORD`           | the `example_app` role and its password                                                                                |
+| `PGSSLMODE`                      | `disable` locally; anything else means TLS without certificate check                                                   |
+| `PORT`                           | listen port, default 8080                                                                                              |
+| `STAGE`                          | shown in the header                                                                                                    |
+| `SESSION_SECRET`                 | signs the session cookie; the app refuses to start without it, and both replicas need the same value                   |
+| `COOKIE_INSECURE`                | set for the local run and the container test, which serve plain HTTP; unset in the cluster, where the cookie needs TLS |
+| `NODE_OPTIONS`, `OTEL_*`         | tracing, see [Tracing](#tracing); set in both overlays                                                                 |
 
-The container runs as the `node` user and cannot bind port 80, so it listens on
-8080.
+The container runs as the `node` user and cannot bind port 80, so it listens on 8080.
 
 Nothing environment specific is baked into the image. One build serves staging
 and production, and the two are told apart by the image tag their overlay pins.
@@ -270,10 +269,10 @@ the honest test: emulating the other architecture would tell you less, not more.
 
 Two overlays run this app:
 
-| Overlay | Host | Namespace | Database | Role |
-| --- | --- | --- | --- | --- |
-| staging | `test.she-test.com` | `example-app-staging` | `example-app-test` | `example_app` |
-| production | `www.she-test.com` | `example-app-production` | `example-app-prod` | `example_app_prod` |
+| Overlay    | Host               | Namespace                | Database           | Role               |
+| ---------- | ------------------ | ------------------------ | ------------------ | ------------------ |
+| staging    | `test.koellgma.de` | `example-app-staging`    | `example-app-test` | `example_app`      |
+| production | `www.koellgma.de`  | `example-app-production` | `example-app-prod` | `example_app_prod` |
 
 They differ in those four values and, while a release is in flight, in the image
 tag. Right now both run 4.1.0. A tag goes to staging first and to production once it has proven

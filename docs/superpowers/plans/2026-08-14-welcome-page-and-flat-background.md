@@ -36,11 +36,13 @@
 ### Task 1: Move the staff page and add the link integrity test
 
 **Files:**
+
 - Rename: `app/public/index.html` to `app/public/mitarbeiter.html`
 - Create: `app/test/pages.test.js`
 - Modify: the navigation in all page files
 
 **Interfaces:**
+
 - Produces: `mitarbeiter.html` carrying `window.RESOURCE = 'personal'`, which `app.js` reads unchanged.
 - Produces: `app/test/pages.test.js`, which every later task keeps green.
 
@@ -55,49 +57,60 @@ Create `app/test/pages.test.js`:
 // Renaming index.html to mitarbeiter.html means editing six navigation bars. A
 // link left pointing at the old name fails only in a browser, and only when
 // somebody clicks it. This test is what catches that.
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, access } from "node:fs/promises";
 
-const DIR = new URL('../public/', import.meta.url);
+const DIR = new URL("../public/", import.meta.url);
 
 const PAGES = [
-  { file: 'index.html', label: 'Home' },
-  { file: 'mitarbeiter.html', label: 'Mitarbeiter' },
-  { file: 'jobs.html', label: 'Positionen' },
-  { file: 'abteilungen.html', label: 'Abteilungen' },
-  { file: 'organigramm.html', label: 'Organigramm' },
-  { file: 'report.html', label: 'Auswertung' },
+  { file: "index.html", label: "Home" },
+  { file: "mitarbeiter.html", label: "Mitarbeiter" },
+  { file: "jobs.html", label: "Positionen" },
+  { file: "abteilungen.html", label: "Abteilungen" },
+  { file: "organigramm.html", label: "Organigramm" },
+  { file: "report.html", label: "Auswertung" },
 ];
 
 async function html(file) {
-  return readFile(new URL(file, DIR), 'utf8');
+  return readFile(new URL(file, DIR), "utf8");
 }
 
 function navLinks(source) {
   const nav = source.match(/<nav class="navbar">[\s\S]*?<\/nav>/);
-  assert.ok(nav, 'page has no navbar');
-  return [...nav[0].matchAll(/<li><a([^>]*)href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)]
-    .map(([, attrs, href, text]) => ({ href, text, active: attrs.includes('active') }));
+  assert.ok(nav, "page has no navbar");
+  return [
+    ...nav[0].matchAll(/<li><a([^>]*)href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g),
+  ].map(([, attrs, href, text]) => ({
+    href,
+    text,
+    active: attrs.includes("active"),
+  }));
 }
 
-test('every page exists', async () => {
+test("every page exists", async () => {
   for (const p of PAGES) {
     await access(new URL(p.file, DIR));
   }
 });
 
-test('every page lists the same six entries in the same order', async () => {
+test("every page lists the same six entries in the same order", async () => {
   for (const p of PAGES) {
     const links = navLinks(await html(p.file));
-    assert.deepEqual(links.map((l) => l.href), PAGES.map((x) => x.file),
-      `${p.file} has the wrong navigation`);
-    assert.deepEqual(links.map((l) => l.text), PAGES.map((x) => x.label),
-      `${p.file} has the wrong labels`);
+    assert.deepEqual(
+      links.map((l) => l.href),
+      PAGES.map((x) => x.file),
+      `${p.file} has the wrong navigation`,
+    );
+    assert.deepEqual(
+      links.map((l) => l.text),
+      PAGES.map((x) => x.label),
+      `${p.file} has the wrong labels`,
+    );
   }
 });
 
-test('every navigation link points at a file that exists', async () => {
+test("every navigation link points at a file that exists", async () => {
   for (const p of PAGES) {
     for (const link of navLinks(await html(p.file))) {
       await access(new URL(link.href, DIR));
@@ -105,19 +118,30 @@ test('every navigation link points at a file that exists', async () => {
   }
 });
 
-test('every page marks itself active, and only itself', async () => {
+test("every page marks itself active, and only itself", async () => {
   for (const p of PAGES) {
     const active = navLinks(await html(p.file)).filter((l) => l.active);
-    assert.equal(active.length, 1, `${p.file} marks ${active.length} entries active`);
-    assert.equal(active[0].href, p.file, `${p.file} marks ${active[0].href} active`);
+    assert.equal(
+      active.length,
+      1,
+      `${p.file} marks ${active.length} entries active`,
+    );
+    assert.equal(
+      active[0].href,
+      p.file,
+      `${p.file} marks ${active[0].href} active`,
+    );
   }
 });
 
-test('nothing still links to the old index.html staff page', async () => {
+test("nothing still links to the old index.html staff page", async () => {
   for (const p of PAGES) {
     const source = await html(p.file);
-    assert.equal(source.includes('window.RESOURCE'), p.file === 'mitarbeiter.html',
-      `${p.file}: the staff page script belongs on mitarbeiter.html only`);
+    assert.equal(
+      source.includes("window.RESOURCE"),
+      p.file === "mitarbeiter.html",
+      `${p.file}: the staff page script belongs on mitarbeiter.html only`,
+    );
   }
 });
 ```
@@ -149,30 +173,30 @@ Create `app/public/index.html`:
 ```html
 <!DOCTYPE html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Personally</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="wrapper">
-    <nav class="navbar">
-      <img class="logo" src="logo.png" alt="">
-      <ul>
-        <li><a class="active" href="index.html">Home</a></li>
-        <li><a href="mitarbeiter.html">Mitarbeiter</a></li>
-        <li><a href="jobs.html">Positionen</a></li>
-        <li><a href="abteilungen.html">Abteilungen</a></li>
-        <li><a href="organigramm.html">Organigramm</a></li>
-        <li><a href="report.html">Auswertung</a></li>
-      </ul>
-    </nav>
-    <div class="center">
-      <h1 class="welcome-title">Personally</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personally</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <nav class="navbar">
+        <img class="logo" src="logo.png" alt="" />
+        <ul>
+          <li><a class="active" href="index.html">Home</a></li>
+          <li><a href="mitarbeiter.html">Mitarbeiter</a></li>
+          <li><a href="jobs.html">Positionen</a></li>
+          <li><a href="abteilungen.html">Abteilungen</a></li>
+          <li><a href="organigramm.html">Organigramm</a></li>
+          <li><a href="report.html">Auswertung</a></li>
+        </ul>
+      </nav>
+      <div class="center">
+        <h1 class="welcome-title">Personally</h1>
+      </div>
     </div>
-  </div>
-</body>
+  </body>
 </html>
 ```
 
@@ -246,10 +270,12 @@ git commit -m "feat(app): add the welcome page and move the staff page to mitarb
 ### Task 2: Flat surface on the working pages
 
 **Files:**
+
 - Modify: `app/public/style.css`
 - Modify: `app/public/{mitarbeiter,jobs,abteilungen,organigramm,report}.html`
 
 **Interfaces:**
+
 - Consumes: the six pages from Task 1.
 - Produces: `.wrapper.flat`, used by the five working pages. `index.html` keeps a bare `.wrapper` and therefore the photograph.
 
@@ -266,22 +292,22 @@ In `app/public/style.css`, right after the existing `.wrapper` rule, insert:
    height auto with a min-height matters. The plain .wrapper is fixed at 100vh,
    which is right for a splash screen; on the staff page with 30 rows the colour
    would stop after one screen and the rest would scroll into white. */
-.wrapper.flat{
-	background: #485868;
-	height: auto;
-	min-height: 100vh;
+.wrapper.flat {
+  background: #485868;
+  height: auto;
+  min-height: 100vh;
 }
 
 /* The welcome title. The centring comes from .center, which is still here from
    the original page. */
-.welcome-title{
-	font-family: 'Roboto', sans-serif;
-	font-size: 72px;
-	font-weight: 700;
-	color: #ffffff;
-	letter-spacing: 2px;
-	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
-	white-space: nowrap;
+.welcome-title {
+  font-family: "Roboto", sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
 }
 ```
 
@@ -292,7 +318,7 @@ The text shadow is there because the title sits on a photograph whose brightness
 In `app/public/style.css`, in the `.page` rule, remove this line:
 
 ```css
-	background: rgba(0, 0, 0, 0.55);
+background: rgba(0, 0, 0, 0.55);
 ```
 
 It existed only to darken the photograph enough for text. Over a chosen colour it would darken the result, and the surface would no longer be the tone that was measured.
@@ -349,10 +375,12 @@ git commit -m "feat(app): flat surface on the working pages, photograph only on 
 ### Task 3: Version 3.2.0 and the staging rollout
 
 **Files:**
+
 - Modify: `app/package.json`, `app/public/*.html`, `app/test/container.sh`
 - Modify: `k8s/overlay/staging/kustomization.yaml`, `README.md`
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 1 and 2.
 - Produces: image tag 3.2.0 pinned by the staging overlay.
 
@@ -397,22 +425,28 @@ The existing test asserts `refs.length >= 2` on every page. The welcome page has
 In `app/test/api.test.js`, in the test named `asset links carry the current version, so a cached copy cannot win`, replace:
 
 ```js
-    assert.ok(refs.length >= 2, `${page} links fewer assets than expected`);
+assert.ok(refs.length >= 2, `${page} links fewer assets than expected`);
 ```
 
 with:
 
 ```js
-    // One is enough: the welcome page links the stylesheet and no script.
-    // What matters is that every link a page does carry is stamped.
-    assert.ok(refs.length >= 1, `${page} links no assets at all`);
+// One is enough: the welcome page links the stylesheet and no script.
+// What matters is that every link a page does carry is stamped.
+assert.ok(refs.length >= 1, `${page} links no assets at all`);
 ```
 
 and add `mitarbeiter.html` to that test's page list while removing nothing, so it reads:
 
 ```js
-  const pages = ['index.html', 'mitarbeiter.html', 'jobs.html', 'abteilungen.html',
-                 'organigramm.html', 'report.html'];
+const pages = [
+  "index.html",
+  "mitarbeiter.html",
+  "jobs.html",
+  "abteilungen.html",
+  "organigramm.html",
+  "report.html",
+];
 ```
 
 - [ ] **Step 4: Run the tests**
@@ -496,7 +530,7 @@ git push
 
 Image first, then the commit: otherwise the pods sit in `ImagePullBackOff` until the push lands.
 
-After the sync, `https://test.she-test.com/` with `Cmd+Shift+R` the first time.
+After the sync, `https://test.koellgma.de/` with `Cmd+Shift+R` the first time.
 
 ---
 

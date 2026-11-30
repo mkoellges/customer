@@ -40,9 +40,11 @@
 ### Task 1: `/api/meta` carries version and build details
 
 **Files:**
+
 - Modify: `app/server.js`, `app/test/api.test.js`
 
 **Interfaces:**
+
 - Produces: `GET /api/meta` returning `{stage, hostname, version, commit, buildDate, node}`. All strings. `commit` and `buildDate` are `unbekannt` when the build arguments were not set. Task 2 reads exactly these names.
 
 - [ ] **Step 1: Write the failing test**
@@ -50,9 +52,11 @@
 Append to `app/test/api.test.js`:
 
 ```js
-test('meta carries the version and the build details', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+test("meta carries the version and the build details", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const pkg = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url)),
+  );
 
   const body = await (await fetch(`${base}/api/meta`)).json();
   assert.equal(body.version, pkg.version);
@@ -61,26 +65,31 @@ test('meta carries the version and the build details', async () => {
   // Nothing sets the build arguments in a local test run, so both fields have to
   // say so. An empty string here would show as a blank line in the dialog, which
   // reads like a bug rather than like a plain build.
-  assert.equal(body.commit, 'unbekannt');
-  assert.equal(body.buildDate, 'unbekannt');
+  assert.equal(body.commit, "unbekannt");
+  assert.equal(body.buildDate, "unbekannt");
 
   // The header still needs what it always needed.
-  assert.equal(body.stage, 'TEST');
+  assert.equal(body.stage, "TEST");
   assert.ok(body.hostname.length > 0);
 });
 
-test('meta answers without touching the database', async () => {
+test("meta answers without touching the database", async () => {
   // The welcome page loads about.js and nothing else. If meta ever grew a query,
   // that page would start failing whenever the database is down, which is
   // exactly what it must not do.
   const before = await (await fetch(`${base}/api/meta`)).json();
   assert.ok(before.version);
-  const text = await (await import('node:fs/promises'))
-    .readFile(new URL('../server.js', import.meta.url), 'utf8');
-  const metaBlock = text.slice(text.indexOf("app.get('/api/meta'"),
-                               text.indexOf("app.use('/api/abteilung'"));
-  assert.ok(!metaBlock.includes('q('),
-    'the meta handler queries the database, which the welcome page cannot afford');
+  const text = await (
+    await import("node:fs/promises")
+  ).readFile(new URL("../server.js", import.meta.url), "utf8");
+  const metaBlock = text.slice(
+    text.indexOf("app.get('/api/meta'"),
+    text.indexOf("app.use('/api/abteilung'"),
+  );
+  assert.ok(
+    !metaBlock.includes("q("),
+    "the meta handler queries the database, which the welcome page cannot afford",
+  );
 });
 ```
 
@@ -98,34 +107,36 @@ Expected: the first fails on `body.version` being undefined. The second passes a
 In `app/server.js`, add the read near the top, after the existing imports:
 
 ```js
-import { readFileSync } from 'node:fs';
+import { readFileSync } from "node:fs";
 
 // Read once at load, not per request. The file cannot change under a running
 // container.
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url)));
+const pkg = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url)),
+);
 ```
 
 Then replace the meta handler:
 
 ```js
-  // Stage and pod name. This display is the original purpose of the example-app
-  // and every page keeps showing it. The build details ride along, so the About
-  // dialog needs no second request.
-  //
-  // No database call in here on purpose: the welcome page loads about.js and
-  // nothing else, and it must not depend on the database being up.
-  app.get('/api/meta', (_req, res) => {
-    res.json({
-      stage: process.env.STAGE ?? 'UNKNOWN',
-      hostname: hostname(),
-      version: pkg.version,
-      // Set as build arguments in the Dockerfile. A plain docker build leaves
-      // them unset, and then the dialog says so rather than showing a blank.
-      commit: process.env.GIT_COMMIT || 'unbekannt',
-      buildDate: process.env.BUILD_DATE || 'unbekannt',
-      node: process.version,
-    });
+// Stage and pod name. This display is the original purpose of the example-app
+// and every page keeps showing it. The build details ride along, so the About
+// dialog needs no second request.
+//
+// No database call in here on purpose: the welcome page loads about.js and
+// nothing else, and it must not depend on the database being up.
+app.get("/api/meta", (_req, res) => {
+  res.json({
+    stage: process.env.STAGE ?? "UNKNOWN",
+    hostname: hostname(),
+    version: pkg.version,
+    // Set as build arguments in the Dockerfile. A plain docker build leaves
+    // them unset, and then the dialog says so rather than showing a blank.
+    commit: process.env.GIT_COMMIT || "unbekannt",
+    buildDate: process.env.BUILD_DATE || "unbekannt",
+    node: process.version,
   });
+});
 ```
 
 - [ ] **Step 4: Run to verify they pass**
@@ -148,10 +159,12 @@ git commit -m "feat(api): report version and build details from meta"
 ### Task 2: The dialog
 
 **Files:**
+
 - Create: `app/public/about.js`
 - Modify: `app/public/style.css`, all six `app/public/*.html`, `app/test/pages.test.js`
 
 **Interfaces:**
+
 - Consumes: `/api/meta` from Task 1, by the field names listed there.
 - Produces: a `<button id="about-open">` in every navigation and `about.js` loaded on every page. Task 3 stamps its script tag with the version.
 
@@ -163,15 +176,23 @@ Append to `app/test/pages.test.js`:
 // About is a button, not a link. The navigation tests above count links to pages
 // and check each target exists; a seventh entry with href="#" would either break
 // them or force them to accept targets that are not pages.
-test('every page carries the About button and loads about.js', async () => {
+test("every page carries the About button and loads about.js", async () => {
   for (const p of PAGES) {
     const source = await html(p.file);
-    assert.match(source, /<button[^>]*id="about-open"[^>]*>About<\/button>/,
-      `${p.file} has no About button`);
-    assert.match(source, /<script src="about\.js(\?v=[^"]*)?"><\/script>/,
-      `${p.file} does not load about.js`);
-    assert.ok(!source.includes('href="#"'),
-      `${p.file} has a placeholder link, which the navigation tests cannot check`);
+    assert.match(
+      source,
+      /<button[^>]*id="about-open"[^>]*>About<\/button>/,
+      `${p.file} has no About button`,
+    );
+    assert.match(
+      source,
+      /<script src="about\.js(\?v=[^"]*)?"><\/script>/,
+      `${p.file} does not load about.js`,
+    );
+    assert.ok(
+      !source.includes('href="#"'),
+      `${p.file} has a placeholder link, which the navigation tests cannot check`,
+    );
   }
 });
 ```
@@ -196,17 +217,22 @@ Create `app/public/about.js`:
 // /api/meta touches no database, so this stays harmless there.
 
 function esc(v) {
-  return String(v).replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(v).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 }
 
 const ROWS = [
-  ['Version', 'version'],
-  ['Commit', 'commit'],
-  ['Gebaut', 'buildDate'],
-  ['Node', 'node'],
-  ['Stage', 'stage'],
-  ['Pod', 'hostname'],
+  ["Version", "version"],
+  ["Commit", "commit"],
+  ["Gebaut", "buildDate"],
+  ["Node", "node"],
+  ["Stage", "stage"],
+  ["Pod", "hostname"],
 ];
 
 let backdrop = null;
@@ -216,12 +242,12 @@ function close() {
   if (!backdrop) return;
   backdrop.remove();
   backdrop = null;
-  document.removeEventListener('keydown', onKey);
+  document.removeEventListener("keydown", onKey);
   if (opener) opener.focus();
 }
 
 function onKey(e) {
-  if (e.key === 'Escape') close();
+  if (e.key === "Escape") close();
 }
 
 async function open(button) {
@@ -230,20 +256,28 @@ async function open(button) {
 
   let meta;
   try {
-    const r = await fetch('/api/meta');
+    const r = await fetch("/api/meta");
     if (!r.ok) throw new Error(`meta antwortete ${r.status}`);
     meta = await r.json();
   } catch (err) {
-    meta = { version: 'unbekannt', commit: 'unbekannt', buildDate: 'unbekannt',
-             node: 'unbekannt', stage: 'unbekannt', hostname: err.message };
+    meta = {
+      version: "unbekannt",
+      commit: "unbekannt",
+      buildDate: "unbekannt",
+      node: "unbekannt",
+      stage: "unbekannt",
+      hostname: err.message,
+    };
   }
 
-  const rows = ROWS.map(([label, key]) =>
-    `<div class="about-k">${esc(label)}</div>` +
-    `<div class="about-v">${esc(meta[key] ?? 'unbekannt')}</div>`).join('');
+  const rows = ROWS.map(
+    ([label, key]) =>
+      `<div class="about-k">${esc(label)}</div>` +
+      `<div class="about-v">${esc(meta[key] ?? "unbekannt")}</div>`,
+  ).join("");
 
-  backdrop = document.createElement('div');
-  backdrop.className = 'about-backdrop';
+  backdrop = document.createElement("div");
+  backdrop.className = "about-backdrop";
   backdrop.innerHTML = `
     <div class="about-panel" role="dialog" aria-modal="true" aria-label="About Personally">
       <h2 class="about-title">Personally</h2>
@@ -253,15 +287,18 @@ async function open(button) {
     </div>`;
 
   // A click on the backdrop closes; a click inside the panel must not.
-  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
-  backdrop.querySelector('.about-close').addEventListener('click', close);
-  document.addEventListener('keydown', onKey);
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) close();
+  });
+  backdrop.querySelector(".about-close").addEventListener("click", close);
+  document.addEventListener("keydown", onKey);
   document.body.appendChild(backdrop);
-  backdrop.querySelector('.about-close').focus();
+  backdrop.querySelector(".about-close").focus();
 }
 
-document.querySelector('#about-open')
-  ?.addEventListener('click', (e) => open(e.currentTarget));
+document
+  .querySelector("#about-open")
+  ?.addEventListener("click", (e) => open(e.currentTarget));
 ```
 
 - [ ] **Step 4: Style it**
@@ -272,55 +309,70 @@ Append to `app/public/style.css`:
 /* --- About ----------------------------------------------------------------
    The trigger is a button, because it opens a window instead of navigating.
    These rules make it sit in the navigation like the links beside it. */
-.navbar ul li button.about-nav{
-	font-size: 20px;
-	font-family: 'Roboto', sans-serif;
-	color: white;
-	background: none;
-	border: none;
-	padding: 6px 13px;
-	cursor: pointer;
-	transition: .4s;
-	line-height: 80px;
+.navbar ul li button.about-nav {
+  font-size: 20px;
+  font-family: "Roboto", sans-serif;
+  color: white;
+  background: none;
+  border: none;
+  padding: 6px 13px;
+  cursor: pointer;
+  transition: 0.4s;
+  line-height: 80px;
 }
-.navbar ul li button.about-nav:hover{
-	background: red;
-	border-radius: 2px;
+.navbar ul li button.about-nav:hover {
+  background: red;
+  border-radius: 2px;
 }
 
-.about-backdrop{
-	position: fixed;
-	inset: 0;
-	z-index: 20;
-	background: rgba(0, 0, 0, 0.6);
-	display: flex;
-	align-items: center;
-	justify-content: center;
+.about-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 /* Same surface as the chart panels, which was validated for contrast. */
-.about-panel{
-	background: #1a1a19;
-	border: 1px solid rgba(255, 255, 255, 0.16);
-	border-radius: 6px;
-	padding: 26px 30px 24px;
-	min-width: 340px;
-	max-width: 90vw;
-	font-family: 'Roboto', sans-serif;
-	color: #f2f2f2;
-	box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+.about-panel {
+  background: #1a1a19;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 26px 30px 24px;
+  min-width: 340px;
+  max-width: 90vw;
+  font-family: "Roboto", sans-serif;
+  color: #f2f2f2;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
 }
-.about-title{ font-size: 26px; margin-bottom: 2px; }
-.about-author{ font-size: 14px; color: #c3c2b7; margin-bottom: 18px; }
-.about-author span{ color: #f2f2f2; font-weight: 700; }
-.about-grid{
-	display: grid;
-	grid-template-columns: auto 1fr;
-	gap: 6px 18px;
-	font-size: 14px;
-	margin-bottom: 22px;
+.about-title {
+  font-size: 26px;
+  margin-bottom: 2px;
 }
-.about-k{ color: #c3c2b7; }
-.about-v{ font-variant-numeric: tabular-nums; word-break: break-all; }
+.about-author {
+  font-size: 14px;
+  color: #c3c2b7;
+  margin-bottom: 18px;
+}
+.about-author span {
+  color: #f2f2f2;
+  font-weight: 700;
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+.about-k {
+  color: #c3c2b7;
+}
+.about-v {
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
 ```
 
 - [ ] **Step 5: Put the button and the script on all six pages**
@@ -384,10 +436,12 @@ git commit -m "feat(app): add the About window"
 ### Task 3: Build details into the image, and 3.2.1 to staging
 
 **Files:**
+
 - Modify: `app/Dockerfile`, `app/build-image.sh`, `app/test/container.sh`
 - Modify: `app/package.json`, `app/public/*.html`, `k8s/overlay/staging/kustomization.yaml`, `README.md`
 
 **Interfaces:**
+
 - Consumes: the `GIT_COMMIT` and `BUILD_DATE` environment variables read in Task 1.
 
 - [ ] **Step 1: Take the arguments in the Dockerfile**
@@ -559,7 +613,7 @@ git commit -m "feat(app): add the About window, release 3.2.1 to staging"
 git push
 ```
 
-After the sync, open `https://test.she-test.com/` with `Cmd+Shift+R` and check the About window names the commit you just pushed.
+After the sync, open `https://test.koellgma.de/` with `Cmd+Shift+R` and check the About window names the commit you just pushed.
 
 ---
 

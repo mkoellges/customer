@@ -7,8 +7,8 @@ spec:
   issuerRef:
     name: ca-selfsinged
     kind: ClusterIssuer
-  commonName: manni.test.she-test.com
+  commonName: manni.test.koellgma.de
   dnsNames:
-    - manni.test.she-test.com
+    - manni.test.koellgma.de
   duration: 8760h # 1 year
   renewBefore: 360h # 15 days

@@ -1,19 +1,19 @@
-# Design (as-built): `manni.test.she-test.com` via ListenerSet + SSL-passthrough
+# Design (as-built): `manni.test.koellgma.de` via ListenerSet + SSL-passthrough
 
 Date: 2026-08-06
 Status: **Implemented & verified**
 
 ## Goal
 
-Expose the sub-sub-domain `manni.test.she-test.com` over HTTPS where the
+Expose the sub-sub-domain `manni.test.koellgma.de` over HTTPS where the
 `example-app-staging` namespace provisions **its own listener and its own TLS
 certificate** on the shared kgateway Gateway — via a Gateway API `ListenerSet` —
 without editing the central Gateway. TLS is terminated **inside kgateway by the
 ListenerSet** (not at the edge). The purpose is to exercise/validate ListenerSet
 functionality end-to-end.
 
-> The hostname started as `www.test.she-test.com` and was changed to
-> `manni.test.she-test.com` during implementation.
+> The hostname started as `www.test.koellgma.de` and was changed to
+> `manni.test.koellgma.de` during implementation.
 
 ## Cluster topology (discovered during implementation)
 
@@ -46,7 +46,7 @@ gateway-api **v1.6.1**, `config/crd/experimental`, CRD
 `gateway.networking.k8s.io_listenersets.yaml`:
 
 - `group: gateway.networking.k8s.io`
-- `kind: ListenerSet`  (NOT the older `gateway.networking.x-k8s.io/v1alpha1`
+- `kind: ListenerSet` (NOT the older `gateway.networking.x-k8s.io/v1alpha1`
   `XListenerSet`, which is not shipped in v1.6.1)
 - `version: v1`
 
@@ -54,14 +54,14 @@ gateway-api **v1.6.1**, `config/crd/experimental`, CRD
 
 ```
 browser → nginx-internal :443 (SSL-passthrough, NO termination)
-        → kgateway "http" Service :443, selected by SNI=manni.test.she-test.com
+        → kgateway "http" Service :443, selected by SNI=manni.test.koellgma.de
         → Gateway "http" + ListenerSet "example-app" listener "manni-https"
           (TLS Terminate, cert app-staging-manni-tls)
         → HTTPRoute my-nginx-manni → Service my-nginx:80 → Deployment
 ```
 
 The ListenerSet listener is keyed on port+protocol+hostname
-(`443/HTTPS/manni.test.she-test.com`), distinct from the Gateway's own wildcard
+(`443/HTTPS/manni.test.koellgma.de`), distinct from the Gateway's own wildcard
 `:443` listener; Envoy selects it by SNI and serves the app's cert.
 
 ## Components & parameters
@@ -78,6 +78,7 @@ The ListenerSet listener is keyed on port+protocol+hostname
      few seconds of edge downtime on every controller change.
 
 2. **Passthrough Ingress** — `argocd/cluster-config/api-gatway/gateways/http/ingress-manni-passthrough.yaml`
+
    ```yaml
    apiVersion: networking.k8s.io/v1
    kind: Ingress
@@ -90,17 +91,18 @@ The ListenerSet listener is keyed on port+protocol+hostname
    spec:
      ingressClassName: nginx-internal
      rules:
-       - host: manni.test.she-test.com
+       - host: manni.test.koellgma.de
          http:
            paths:
              - path: /
                pathType: Prefix
                backend:
                  service:
-                   name: http        # kgateway proxy Service
+                   name: http # kgateway proxy Service
                    port:
                      number: 443
    ```
+
    No `tls:` block — passthrough does not terminate. Backend is kgateway `http`
    Service on **443** (the Envoy HTTPS port).
 
@@ -120,11 +122,12 @@ The ListenerSet listener is keyed on port+protocol+hostname
 ### Customer repo — `k8s/overlay/staging/`
 
 5. **Certificate** — `certificate.yaml`: `issuerRef` ClusterIssuer
-   **`ca-selfsinged`**, `commonName`/`dnsNames: manni.test.she-test.com`,
+   **`ca-selfsinged`**, `commonName`/`dnsNames: manni.test.koellgma.de`,
    `secretName: app-staging-manni-tls`. Secret lands in `example-app-staging`,
    same namespace as the ListenerSet → no `ReferenceGrant` needed.
 
 6. **ListenerSet** — `listenerset.yaml`:
+
    ```yaml
    apiVersion: gateway.networking.k8s.io/v1
    kind: ListenerSet
@@ -140,7 +143,7 @@ The ListenerSet listener is keyed on port+protocol+hostname
        - name: manni-https
          protocol: HTTPS
          port: 443
-         hostname: manni.test.she-test.com
+         hostname: manni.test.koellgma.de
          tls:
            mode: Terminate
            certificateRefs:
@@ -159,7 +162,7 @@ The ListenerSet listener is keyed on port+protocol+hostname
    `http-route-manni.yaml`. `namespace: example-app-staging` rewrites resource
    metadata only, not `parentRef.namespace`/secret refs.
 
-The existing `http-route.yaml` (`test.she-test.com` on `http:80`) is unchanged.
+The existing `http-route.yaml` (`test.koellgma.de` on `http:80`) is unchanged.
 `manni` is **HTTPS-only** (no `:80` path, since it was removed from the bridge).
 
 ## Certificate / issuer findings
@@ -186,13 +189,13 @@ The existing `http-route.yaml` (`test.she-test.com` on `http:80`) is unchanged.
   not nginx:
 
   ```console
-  $ echo | openssl s_client -connect manni.test.she-test.com:443 \
-      -servername manni.test.she-test.com 2>/dev/null \
+  $ echo | openssl s_client -connect manni.test.koellgma.de:443 \
+      -servername manni.test.koellgma.de 2>/dev/null \
       | openssl x509 -noout -subject -issuer -ext subjectAltName
-  subject=CN=manni.test.she-test.com
+  subject=CN=manni.test.koellgma.de
   issuer=CN=clickdocsdev.net
   X509v3 Subject Alternative Name:
-      DNS:manni.test.she-test.com
+      DNS:manni.test.koellgma.de
   ```
 
   Single-host SAN = the app's own cert (the shared `kgateway-public-tls` cert has

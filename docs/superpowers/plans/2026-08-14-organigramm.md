@@ -41,10 +41,12 @@
 ### Task 1: `ebene` in the personal API
 
 **Files:**
+
 - Modify: `app/routes/personal.js`
 - Modify: `app/test/api.test.js`
 
 **Interfaces:**
+
 - Produces: every row of `GET /api/personal` gains `ebene`, an integer 1 to 4, matching the person's position. Task 2 sorts and groups by it.
 
 - [ ] **Step 1: Write the failing tests**
@@ -52,22 +54,26 @@
 Append to `app/test/api.test.js`:
 
 ```js
-test('personal rows carry the level of their position', async () => {
+test("personal rows carry the level of their position", async () => {
   const rows = await (await fetch(`${base}/api/personal`)).json();
 
-  const byJob = { CEO: 1, Bereichsleiter: 2, 'Team-Leiter': 3, Engineer: 4 };
+  const byJob = { CEO: 1, Bereichsleiter: 2, "Team-Leiter": 3, Engineer: 4 };
   for (const r of rows) {
-    assert.equal(r.ebene, byJob[r.job],
-      `${r.vorname} ${r.name} is ${r.job} but carries ebene ${r.ebene}`);
+    assert.equal(
+      r.ebene,
+      byJob[r.job],
+      `${r.vorname} ${r.name} is ${r.job} but carries ebene ${r.ebene}`,
+    );
   }
   assert.deepEqual(
     [1, 2, 3, 4].map((e) => rows.filter((r) => r.ebene === e).length),
-    [1, 3, 6, 20]);
+    [1, 3, 6, 20],
+  );
 });
 
 // The page builds a block per department and a heading per level. A person
 // without either would land in no block at all and silently disappear.
-test('every person has a department and a position', async () => {
+test("every person has a department and a position", async () => {
   const rows = await (await fetch(`${base}/api/personal`)).json();
   for (const r of rows) {
     assert.ok(r.abteilung, `${r.pers_id} has no department`);
@@ -122,11 +128,13 @@ git commit -m "feat(api): return the position level with each person"
 ### Task 2: The Organigramm page
 
 **Files:**
+
 - Create: `app/public/organigramm.html`, `app/public/organigramm.js`
 - Modify: `app/public/style.css`
 - Modify: `app/public/index.html`, `jobs.html`, `abteilungen.html`, `report.html`
 
 **Interfaces:**
+
 - Consumes: `GET /api/personal` with `ebene` from Task 1, `GET /api/abteilung` for `standort` and `mitarbeiter`, `GET /api/meta` for the header.
 - Produces: `organigramm.html`, which Task 3 adds to the container test and stamps with a version.
 
@@ -170,36 +178,38 @@ Create `app/public/organigramm.html`:
 ```html
 <!DOCTYPE html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Organigramm · example-app</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="wrapper">
-    <nav class="navbar">
-      <img class="logo" src="logo.png" alt="">
-      <ul>
-        <li><a href="index.html">Mitarbeiter</a></li>
-        <li><a href="jobs.html">Positionen</a></li>
-        <li><a href="abteilungen.html">Abteilungen</a></li>
-        <li><a class="active" href="organigramm.html">Organigramm</a></li>
-        <li><a href="report.html">Auswertung</a></li>
-      </ul>
-    </nav>
-    <div class="page viz">
-      <h1>Organigramm</h1>
-      <div class="meta" id="meta"></div>
-      <div class="notice" id="notice" hidden></div>
-      <p class="hint">Wer in welcher Organisationseinheit arbeitet, gruppiert nach Ebene.
-         Die Daten enthalten keine Vorgesetzten-Beziehung, deshalb zeigt die Seite
-         Zugehörigkeit und keine Berichtswege.</p>
-      <div id="org"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Organigramm · example-app</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <nav class="navbar">
+        <img class="logo" src="logo.png" alt="" />
+        <ul>
+          <li><a href="index.html">Mitarbeiter</a></li>
+          <li><a href="jobs.html">Positionen</a></li>
+          <li><a href="abteilungen.html">Abteilungen</a></li>
+          <li><a class="active" href="organigramm.html">Organigramm</a></li>
+          <li><a href="report.html">Auswertung</a></li>
+        </ul>
+      </nav>
+      <div class="page viz">
+        <h1>Organigramm</h1>
+        <div class="meta" id="meta"></div>
+        <div class="notice" id="notice" hidden></div>
+        <p class="hint">
+          Wer in welcher Organisationseinheit arbeitet, gruppiert nach Ebene.
+          Die Daten enthalten keine Vorgesetzten-Beziehung, deshalb zeigt die
+          Seite Zugehörigkeit und keine Berichtswege.
+        </p>
+        <div id="org"></div>
+      </div>
     </div>
-  </div>
-  <script src="organigramm.js"></script>
-</body>
+    <script src="organigramm.js"></script>
+  </body>
 </html>
 ```
 
@@ -225,8 +235,13 @@ async function get(url) {
 }
 
 function esc(v) {
-  return String(v).replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(v).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
 }
 
 // Level 1 to 4 as they are seeded. Read from the data rather than hard coded
@@ -241,19 +256,24 @@ function block(dept, people) {
   // Only the levels this department actually has. Geschäftsführung has only
   // level 1 and Finanzen has no Bereichsleiter; an empty heading would look
   // like an unfilled post that nobody recorded.
-  const groups = levels.map((lvl) => {
-    const inLevel = people
-      .filter((p) => p.ebene === lvl)
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    const names = inLevel.map((p) =>
-      `<li class="org-person">${esc(p.vorname)} ${esc(p.name)}</li>`).join('');
-    return `
+  const groups = levels
+    .map((lvl) => {
+      const inLevel = people
+        .filter((p) => p.ebene === lvl)
+        .sort((a, b) => a.name.localeCompare(b.name, "de"));
+      const names = inLevel
+        .map(
+          (p) => `<li class="org-person">${esc(p.vorname)} ${esc(p.name)}</li>`,
+        )
+        .join("");
+      return `
       <div class="org-level">
         <div class="org-level-name">${esc(levelName(inLevel))}
           <span class="org-count">${inLevel.length}</span></div>
         <ul class="org-people">${names}</ul>
       </div>`;
-  }).join('');
+    })
+    .join("");
 
   return `
     <section class="org-dept">
@@ -266,37 +286,40 @@ function block(dept, people) {
 }
 
 async function boot() {
-  const m = await get('/api/meta');
-  document.querySelector('#meta').innerHTML =
-    `Stage <span class="stage">${esc(m.stage)}</span> · `
-    + `Node <span class="node">${esc(m.hostname)}</span>`;
+  const m = await get("/api/meta");
+  document.querySelector("#meta").innerHTML =
+    `Stage <span class="stage">${esc(m.stage)}</span> · ` +
+    `Node <span class="node">${esc(m.hostname)}</span>`;
 
   const [people, depts] = await Promise.all([
-    get('/api/personal'), get('/api/abteilung'),
+    get("/api/personal"),
+    get("/api/abteilung"),
   ]);
 
   // abteilung comes back in abt_id order, so Geschäftsführung is first.
-  const html = depts.map((d) => {
-    const mine = people.filter((p) => p.abteilung_id === d.abt_id);
-    if (mine.length === 0) {
-      return `
+  const html = depts
+    .map((d) => {
+      const mine = people.filter((p) => p.abteilung_id === d.abt_id);
+      if (mine.length === 0) {
+        return `
         <section class="org-dept">
           <header class="org-dept-head">
             <span class="org-dept-name">${esc(d.bezeichnung)}</span>
             <span class="org-dept-meta">${esc(d.standort)} · keine Mitarbeiter</span>
           </header>
         </section>`;
-    }
-    return block(d, mine);
-  }).join('');
+      }
+      return block(d, mine);
+    })
+    .join("");
 
-  document.querySelector('#org').innerHTML = html;
+  document.querySelector("#org").innerHTML = html;
 }
 
 boot().catch((err) => {
-  const n = document.querySelector('#notice');
+  const n = document.querySelector("#notice");
   n.textContent = err.message;
-  n.className = 'notice error';
+  n.className = "notice error";
   n.hidden = false;
 });
 ```
@@ -314,44 +337,75 @@ Append to `app/public/style.css`:
    colour: four categorical hues would have to clear the palette validator, and
    level is an ordinal scale anyway. */
 #org {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-	gap: 18px;
-	margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  margin-top: 22px;
 }
 .org-dept {
-	background: var(--surface-1);
-	border: 1px solid rgba(255, 255, 255, 0.14);
-	border-radius: 4px;
-	padding: 16px 18px 18px;
+  background: var(--surface-1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  padding: 16px 18px 18px;
 }
 .org-dept-head {
-	display: flex; flex-direction: column; gap: 2px;
-	padding-bottom: 10px; margin-bottom: 12px;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
-.org-dept-name { font-size: 18px; font-weight: 700; color: var(--ink-1); }
-.org-dept-meta { font-size: 12px; color: var(--ink-2); }
+.org-dept-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+.org-dept-meta {
+  font-size: 12px;
+  color: var(--ink-2);
+}
 
-.org-level { margin-bottom: 12px; }
-.org-level:last-child { margin-bottom: 0; }
+.org-level {
+  margin-bottom: 12px;
+}
+.org-level:last-child {
+  margin-bottom: 0;
+}
 .org-level-name {
-	font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
-	color: var(--ink-2); margin-bottom: 5px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-2);
+  margin-bottom: 5px;
 }
 .org-count {
-	display: inline-block; margin-left: 5px; padding: 0 6px;
-	border-radius: 8px; background: rgba(255, 255, 255, 0.12);
-	font-size: 11px; color: var(--ink-1);
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: var(--ink-1);
 }
 /* The indent is the level marker. */
-.org-people { list-style: none; margin: 0; padding-left: 14px; }
-.org-person {
-	font-size: 15px; color: var(--ink-1); line-height: 1.55;
-	border-left: 2px solid rgba(255, 255, 255, 0.18);
-	padding-left: 10px;
+.org-people {
+  list-style: none;
+  margin: 0;
+  padding-left: 14px;
 }
-.page p.hint { font-size: 13px; color: var(--ink-2); max-width: 70ch; }
+.org-person {
+  font-size: 15px;
+  color: var(--ink-1);
+  line-height: 1.55;
+  border-left: 2px solid rgba(255, 255, 255, 0.18);
+  padding-left: 10px;
+}
+.page p.hint {
+  font-size: 13px;
+  color: var(--ink-2);
+  max-width: 70ch;
+}
 ```
 
 `--surface-1`, `--ink-1` and `--ink-2` come from the `.viz` block already in the file, which is why the page carries `class="page viz"`.
@@ -391,6 +445,7 @@ git commit -m "feat(app): add the Organigramm page"
 ### Task 3: Version 3.1.0 and the staging rollout
 
 **Files:**
+
 - Modify: `app/package.json`
 - Modify: `app/public/*.html` (the `?v=` stamps)
 - Modify: `app/test/container.sh`
@@ -398,6 +453,7 @@ git commit -m "feat(app): add the Organigramm page"
 - Modify: `README.md`
 
 **Interfaces:**
+
 - Consumes: the page from Task 2.
 - Produces: image tag 3.1.0 referenced by the staging overlay.
 
@@ -510,7 +566,7 @@ git push
 
 The image has to exist in the registry before ArgoCD syncs, otherwise the pods sit in `ImagePullBackOff`. Build and push first, commit second.
 
-After the sync, `https://test.she-test.com/organigramm.html`, with `Cmd+Shift+R` the first time.
+After the sync, `https://test.koellgma.de/organigramm.html`, with `Cmd+Shift+R` the first time.
 
 ---
 
