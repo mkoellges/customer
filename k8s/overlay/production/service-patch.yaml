@@ -1,0 +1,6 @@
+# The service keeps listening on 80, so the HTTPRoute does not have to change,
+# and forwards to 8080 where the container listens. The container cannot bind 80
+# because it runs as a non-root user.
+- op: add
+  path: /spec/ports/0/targetPort
+  value: 8080

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Urlaubsplanung · example-app</title>
+  <link rel="stylesheet" href="style.css?v=4.1.0">
+</head>
+<body>
+  <div class="wrapper flat">
+    <nav id="nav"></nav>
+    <div class="page stacked">
+      <h1 id="title"></h1>
+      <div class="meta" id="meta"></div>
+      <div class="notice" id="notice" hidden></div>
+
+      <section class="resource" data-resource="urlaubsanspruch">
+        <h2 class="block">Jahresanspruch</h2>
+        <p class="hint">Wieviel Urlaub jemand in einem Jahr hat. Rest ist Anspruch plus
+           Übertrag minus aller Zeiträume dieses Jahres, geplante eingerechnet.</p>
+        <h2 class="mode">Neuer Eintrag</h2>
+        <form class="edit"></form>
+        <table class="grid"></table>
+      </section>
+
+      <section class="resource" data-resource="urlaub">
+        <h2 class="block">Urlaubszeiträume</h2>
+        <p class="hint">Werktage werden gezählt, Montag bis Freitag, ohne Feiertage.
+           Ein Zeitraum liegt in einem Kalenderjahr: Urlaub über Silvester sind
+           zwei Einträge.</p>
+        <h2 class="mode">Neuer Eintrag</h2>
+        <form class="edit"></form>
+        <table class="grid"></table>
+      </section>
+    </div>
+  </div>
+  <script>window.RESOURCE = ['urlaubsanspruch', 'urlaub'];</script>
+  <script src="app.js?v=4.1.0"></script>
+  <script src="about.js?v=4.1.0"></script>
+  <script type="module" src="nav.js?v=4.1.0"></script>
+</body>
+</html>

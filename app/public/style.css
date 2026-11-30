@@ -1,0 +1,393 @@
+@import url('https://fonts.googleapis.com/css?family=Roboto:700&display=swap');
+*{
+	padding: 0;
+	margin: 0;
+}
+.wrapper{
+	background: url(bg1.jpg) no-repeat;
+	background-size: cover;
+	height: 100vh;
+}
+/* The working pages drop the photograph. It competes with tables and charts.
+   #485868 is not a taste decision: the image was scaled to 240x160, converted to
+   BMP and all 38400 pixels counted, and this is the tone with the largest share
+   at 9.9 percent. Text #f2f2f2 on it gives 6.45:1.
+
+   height auto with a min-height matters. The plain .wrapper is fixed at 100vh,
+   which is right for a splash screen; on the staff page with 30 rows the colour
+   would stop after one screen and the rest would scroll into white. */
+.wrapper.flat{
+	background: #485868;
+	height: auto;
+	min-height: 100vh;
+}
+
+/* The welcome title. The centring comes from .center, which is still here from
+   the original page. The shadow is needed because the title sits on a
+   photograph whose brightness varies; over the sparkler white would wash out. */
+.welcome-title{
+	font-family: 'Roboto', sans-serif;
+	font-size: 72px;
+	font-weight: 700;
+	color: #ffffff;
+	letter-spacing: 2px;
+	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+	white-space: nowrap;
+}
+
+#nav {
+	position: fixed; top: 0; left: 0; width: 100%; height: 80px;
+	background: rgba(0, 0, 0, .4);
+	display: flex; align-items: center; gap: 24px;
+	padding: 0 40px; box-sizing: border-box; z-index: 20;
+}
+#nav .logo { width: 120px; height: auto; }
+
+.nav-baum { display: flex; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.nav-baum > li { position: relative; }
+.nav-link {
+	display: block; padding: 6px 13px; font-size: 18px; color: #fff;
+	text-decoration: none; border-radius: 3px; transition: .3s;
+}
+.nav-link:hover { background: rgba(255, 255, 255, .15); }
+.nav-link.aktiv { background: #ff0000; }
+/* Groups stay closed, so the group holding the current page is marked the same
+   way its entry would be. Without this you could not tell where you are. */
+.nav-gruppe summary.hier { background: #ff0000; }
+
+.nav-gruppe summary {
+	list-style: none; cursor: pointer; padding: 6px 13px; font-size: 18px;
+	color: #fff; border-radius: 3px; user-select: none;
+}
+.nav-gruppe summary::-webkit-details-marker { display: none; }
+.nav-gruppe summary::after { content: ' \25be'; opacity: .7; }
+.nav-gruppe summary:hover { background: rgba(255, 255, 255, .15); }
+/* The open group's children hang below the bar rather than pushing it taller. */
+.nav-gruppe details[open] > ul {
+	position: absolute; top: 46px; left: 0; min-width: 200px;
+	background: #1a1a19; border: 1px solid rgba(255, 255, 255, .18);
+	border-radius: 4px; padding: 6px; list-style: none; margin: 0;
+}
+.nav-gruppe details[open] > ul .nav-link { font-size: 16px; }
+
+.nav-wer { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.wer-name { color: #c3c2b7; font-size: 14px; }
+/* nav.js draws this in place of the tree if fetch('/api/me') itself rejects,
+   rather than answering with a status the !r.ok branch already handles. */
+.nav-fehler { color: #ffb3b3; font-size: 14px; }
+.wrapper .center{
+	position: absolute;
+	left: 50%;
+	top: 55%;
+	transform: translate(-50%, -50%);
+	font-family: sans-serif;
+	user-select: none;
+}
+.center h1{
+	color: white;
+	font-size: 70px;
+	width: 900px;
+	font-weight: bold;
+	text-align: center;
+}
+.center h2{
+	color: white;
+	font-size: 70px;
+	font-weight: bold;
+	margin-top: 10px;
+	width: 885px;
+	text-align: center;
+}
+.center .buttons{
+	margin: 35px 280px;
+}
+.buttons button{
+	height: 50px;
+	width: 150px;
+	font-size: 18px;
+	font-weight: 600;
+	color: #ffb3b3;
+	background: red;
+	outline: none;
+	cursor: pointer;
+	border: 1px solid #cc0000;
+	border-radius: 25px;
+	transition: .4s;
+}
+.buttons .btn2{
+	margin-left: 25px;
+}
+.buttons button:hover{
+	background: #cc0000;
+}
+/* --- Added for the data app. The original rules above are untouched, so the
+   navbar, the red buttons and the background keep the look of the old site. --- */
+
+/* The splash layout centres its content absolutely. Pages with tables need to
+   scroll instead, so they use .page rather than .center. */
+.page {
+	padding: 110px 40px 60px;
+	font-family: 'Roboto', sans-serif;
+	color: #f2f2f2;
+	min-height: 100vh;
+}
+.page h1 { font-size: 32px; margin-bottom: 6px; }
+.page h2 { font-size: 20px; margin: 26px 0 12px; }
+.page .meta { font-size: 14px; color: #cfcfcf; margin-bottom: 24px; }
+.page .meta .stage { color: #ff4d4d; font-weight: 700; }
+.page .meta .node { color: #ffe066; font-weight: 700; }
+
+table.grid { border-collapse: collapse; width: 100%; margin-bottom: 28px; }
+table.grid th, table.grid td {
+	padding: 8px 10px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+	text-align: left;
+	font-size: 15px;
+}
+table.grid th {
+	color: #ffb3b3; text-transform: uppercase;
+	font-size: 12px; letter-spacing: .5px;
+}
+table.grid tr:hover td { background: rgba(255, 255, 255, 0.06); }
+table.grid td.num, table.grid th.num {
+	text-align: right; font-variant-numeric: tabular-nums;
+}
+
+form.edit { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 12px 16px; }
+form.edit[hidden] { display: none; }
+form.edit label { display: flex; flex-direction: column; font-size: 13px; color: #cfcfcf; }
+form.edit input, form.edit select {
+	margin-top: 4px; padding: 7px 9px; font-size: 15px;
+	border: 1px solid #555; border-radius: 3px;
+	background: rgba(0, 0, 0, 0.5); color: #fff;
+}
+form.edit .actions { grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 6px; }
+
+button.act {
+	height: 40px; padding: 0 22px; font-size: 15px; font-weight: 600;
+	color: #ffb3b3; background: red; border: 1px solid #cc0000;
+	border-radius: 20px; cursor: pointer; transition: .4s;
+}
+button.act:hover { background: #cc0000; }
+button.act.ghost { background: transparent; color: #ffb3b3; }
+button.act.ghost:hover { background: rgba(255, 0, 0, 0.25); }
+button.row-act {
+	background: none; border: none; color: #ff8080;
+	cursor: pointer; font-size: 14px; text-decoration: underline;
+}
+
+.resource + .resource { margin-top: 46px; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 24px; }
+.resource h2.block { font-size: 20px; margin: 0 0 4px; }
+.page .resource p.hint { font-size: 13px; color: #c3c2b7; margin: 0 0 18px; max-width: 70ch; }
+.page.stacked .resource h2.mode { font-size: 16px; margin: 0 0 10px; }
+
+.notice { padding: 10px 14px; border-radius: 3px; margin-bottom: 18px; font-size: 15px; }
+.notice.error { background: rgba(180, 0, 0, 0.85); color: #fff; }
+.notice.ok { background: rgba(0, 110, 40, 0.85); color: #fff; }
+.notice[hidden] { display: none; }
+
+/* --- Report ---------------------------------------------------------------
+   The chart panels are deliberately opaque, not translucent over the photo:
+   contrast against a photograph cannot be guaranteed or measured. The surface
+   below is the one the palette was validated against. */
+.viz {
+	--surface-1: #1a1a19;
+	--accent: #e66767;      /* validated: L in band, chroma ok, >= 3:1 on surface */
+	--accent-dim: #b05a5a;  /* ordinal step 2: dL over gate, 3.70:1 on surface */
+	--ink-1: #f2f2f2;
+	--ink-2: #c3c2b7;
+	--context: rgba(255, 255, 255, 0.38);
+}
+
+.kpis { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 34px; }
+.kpi {
+	background: var(--surface-1);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 4px; padding: 16px 20px; min-width: 200px;
+}
+.kpi-v { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-1); }
+.kpi-k {
+	font-size: 12px; text-transform: uppercase; letter-spacing: .5px;
+	color: var(--ink-2); margin-top: 4px;
+}
+
+.chart {
+	background: var(--surface-1);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 4px; padding: 18px 20px 22px; margin-bottom: 30px;
+	overflow-x: auto;
+}
+.chart h2 { font-size: 19px; margin: 0 0 4px; }
+.chart p.hint { font-size: 13px; color: var(--ink-2); margin-bottom: 16px; }
+.chart details { margin-top: 14px; }
+.chart details summary {
+	cursor: pointer; font-size: 13px; color: var(--ink-2);
+	padding: 4px 0; user-select: none;
+}
+.chart details table.grid { margin-top: 10px; margin-bottom: 4px; }
+
+/* Text wears text tokens, never the series colour. */
+.c-label { fill: var(--ink-1); font: 14px 'Roboto', sans-serif; }
+.c-value { fill: var(--ink-2); font: 13px 'Roboto', sans-serif; font-variant-numeric: tabular-nums; }
+.c-scale { fill: var(--ink-2); font: 12px 'Roboto', sans-serif; font-variant-numeric: tabular-nums; }
+.c-warn  { fill: var(--ink-2); font: 12px 'Roboto', sans-serif; }
+.c-warn-text { color: #e66767; font-size: 12px; }
+
+/* Recessive axis, thin marks. */
+.c-axis  { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; }
+.c-bar   { fill: var(--accent); }
+.c-bar:hover { fill: #f08a8a; }
+.c-band  { stroke: var(--context); stroke-width: 3; stroke-linecap: round; }
+.c-tick  { stroke: var(--context); stroke-width: 2; }
+/* A 2px surface ring, so the dot stays readable where it sits on the bracket. */
+.c-dot   { fill: var(--accent); stroke: var(--surface-1); stroke-width: 2; }
+g[data-tip]:hover .c-dot { r: 8; }
+
+.c-tip {
+	position: fixed; z-index: 10; pointer-events: none;
+	background: #0d0d0c; color: var(--ink-1);
+	border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px;
+	padding: 8px 11px; font: 13px 'Roboto', sans-serif; line-height: 1.45;
+	max-width: 280px;
+}
+.c-tip[hidden] { display: none; }
+
+/* Timeline. One hue at two weights: the past is the accent, the future the dim
+   step. Both are fills, so the difference is weight, not shape. */
+.c-vac-taken   { fill: var(--accent); }
+.c-vac-planned { fill: var(--accent-dim); }
+.c-vac-taken:hover   { fill: #f08a8a; }
+.c-vac-planned:hover { fill: #c46a6a; }
+
+/* Recessive month rules and the department headings between the row groups. */
+.c-grid  { stroke: rgba(255, 255, 255, 0.12); stroke-width: 1; }
+.c-month { fill: var(--ink-2); font: 11px 'Roboto', sans-serif; }
+.c-group { fill: var(--ink-1); font: 13px 'Roboto', sans-serif; font-weight: 700; }
+.c-row   { fill: var(--ink-2); font: 13px 'Roboto', sans-serif; }
+.c-rest  { fill: var(--ink-2); font: 13px 'Roboto', sans-serif; font-variant-numeric: tabular-nums; }
+.c-rest.over { fill: var(--accent); }
+
+.chart-bar { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; margin-bottom: 16px; }
+.pick { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; }
+.pick select {
+	background: #0d0d0c; color: var(--ink-1);
+	border: 1px solid rgba(255, 255, 255, .2); border-radius: 3px;
+	padding: 4px 8px; font: inherit;
+}
+
+/* Two series, so a legend is not optional. */
+.c-legend { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0;
+            font-size: 13px; color: var(--ink-2); }
+.c-legend li { display: inline-flex; align-items: center; gap: 7px; }
+.c-legend .sw { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
+.c-legend .sw-genommen { background: var(--accent); }
+.c-legend .sw-geplant  { background: var(--accent-dim); }
+
+/* svg() emits width="100%" with preserveAspectRatio="xMinYMin meet", so the
+   drawing never exceeds its container and .chart's overflow-x: auto never
+   engages; in a narrow panel the 1000-wide timeline would scale down instead
+   of scrolling, shrinking the 13px labels below legibility. Scoped to this
+   chart's own container, not to svg(), which is shared with the other two
+   charts. */
+#chart-urlaub { min-width: 1000px; }
+
+/* --- Organigramm ----------------------------------------------------------
+   Membership, not hierarchy: boxes per department, headings per level, no
+   connecting lines. Level is carried by the heading and the indent, never by
+   colour: four categorical hues would have to clear the palette validator, and
+   level is an ordinal scale anyway. */
+#org {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 18px;
+	margin-top: 22px;
+}
+.org-dept {
+	background: var(--surface-1);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 4px;
+	padding: 16px 18px 18px;
+}
+.org-dept-head {
+	display: flex; flex-direction: column; gap: 2px;
+	padding-bottom: 10px; margin-bottom: 12px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.org-dept-name { font-size: 18px; font-weight: 700; color: var(--ink-1); }
+.org-dept-meta { font-size: 12px; color: var(--ink-2); }
+
+.org-level { margin-bottom: 12px; }
+.org-level:last-child { margin-bottom: 0; }
+.org-level-name {
+	font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+	color: var(--ink-2); margin-bottom: 5px;
+}
+.org-count {
+	display: inline-block; margin-left: 5px; padding: 0 6px;
+	border-radius: 8px; background: rgba(255, 255, 255, 0.12);
+	font-size: 11px; color: var(--ink-1);
+}
+/* The indent is the level marker. */
+.org-people { list-style: none; margin: 0; padding-left: 14px; }
+.org-person {
+	font-size: 15px; color: var(--ink-1); line-height: 1.55;
+	border-left: 2px solid rgba(255, 255, 255, 0.18);
+	padding-left: 10px;
+}
+.page p.hint { font-size: 13px; color: var(--ink-2); max-width: 70ch; }
+
+/* --- About ----------------------------------------------------------------
+   The trigger is a button, because it opens a window instead of navigating.
+   These rules make it sit in the navigation like the links beside it. */
+.nav-wer .about-nav{
+	font-size: 16px;
+	font-family: 'Roboto', sans-serif;
+	color: white;
+	background: none;
+	border: none;
+	padding: 6px 13px;
+	border-radius: 3px;
+	cursor: pointer;
+	transition: .3s;
+}
+.nav-wer .about-nav:hover{
+	background: rgba(255, 255, 255, .15);
+}
+
+.about-backdrop{
+	position: fixed;
+	inset: 0;
+	z-index: 20;
+	background: rgba(0, 0, 0, 0.6);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+/* Same surface as the chart panels, which was validated for contrast. */
+.about-panel{
+	background: #1a1a19;
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 6px;
+	padding: 26px 30px 24px;
+	min-width: 340px;
+	max-width: 90vw;
+	font-family: 'Roboto', sans-serif;
+	color: #f2f2f2;
+	box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.about-title{ font-size: 26px; margin-bottom: 2px; }
+.about-author{ font-size: 14px; color: #c3c2b7; margin-bottom: 18px; }
+.about-author span{ color: #f2f2f2; font-weight: 700; }
+.about-grid{
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 18px;
+	font-size: 14px;
+	margin-bottom: 22px;
+}
+.about-k{ color: #c3c2b7; }
+.about-v{ font-variant-numeric: tabular-nums; word-break: break-all; }
+
+.page.login { max-width: 460px; margin: 80px auto; }
+.page.login form.edit { grid-template-columns: 1fr; }
+.login-logo { width: 160px; margin-bottom: 20px; }

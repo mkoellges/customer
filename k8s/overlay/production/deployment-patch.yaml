@@ -1,0 +1,105 @@
+# Turns the base deployment, which still describes the old static nginx, into the
+# Node application. Deliberately an overlay patch and not a change to k8s/base:
+# staging shares that base, and nothing there should have to change when this
+# environment moves to a new tag.
+#
+# Identical to the staging patch except for PGDATABASE and the environment name
+# sent with the traces. Production talks to example-app-prod with the
+# example_app_prod role, staging to example-app-test with example_app.
+#
+# Ports and probes are replaced rather than merged, because a strategic merge on
+# a port list adds a second entry instead of changing the first one.
+- op: replace
+  path: /spec/template/spec/containers/0/ports
+  value:
+    - containerPort: 8080
+      name: http
+
+# Liveness stays a plain socket check: the process is alive or it is not. If it
+# asked the database, a database outage would restart every pod instead of just
+# taking them out of rotation.
+- op: replace
+  path: /spec/template/spec/containers/0/livenessProbe/tcpSocket/port
+  value: 8080
+
+# Readiness does ask the database, through /healthz, which answers 503 while the
+# database is unreachable. That is the difference that matters: a pod that
+# cannot serve requests leaves the service, and comes back on its own.
+- op: replace
+  path: /spec/template/spec/containers/0/readinessProbe/httpGet/port
+  value: 8080
+- op: replace
+  path: /spec/template/spec/containers/0/readinessProbe/httpGet/path
+  value: /healthz
+
+# The old image was nginx serving a generated page and fitted in 100Mi. Node
+# with express and a connection pool sits around 80 to 100Mi at rest, so the old
+# limit would leave no headroom and the pod would be OOM killed under load.
+- op: replace
+  path: /spec/template/spec/containers/0/resources
+  value:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+# STAGE keeps arriving through envFrom and the generated ConfigMap, untouched.
+# Everything below is what the application needs on top.
+- op: add
+  path: /spec/template/spec/containers/0/env
+  value:
+    # Cross namespace, so the fully qualified name. The database lives in
+    # "databases", the app in "example-app-staging".
+    - name: PGHOST
+      value: postgresql-01-rw.databases.svc.cluster.local
+    - name: PGPORT
+      value: "5432"
+    - name: PGDATABASE
+      value: example-app-prod
+    # CNPG serves TLS with its own CA, which the app does not carry. Encrypted,
+    # not verified. Anything other than "disable" means exactly that.
+    - name: PGSSLMODE
+      value: require
+    - name: PGUSER
+      valueFrom:
+        secretKeyRef:
+          name: example-app-db
+          key: username
+    - name: PGPASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: example-app-db
+          key: password
+    - name: PORT
+      value: "8080"
+    - name: SESSION_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: example-app-session
+          key: secret
+    # OpenTelemetry, the same as staging. app/instrumentation.js is loaded
+    # before server.js and sends traces and metrics to the collector in the
+    # gitops repository (namespace monitoring). Traces end up in Tempo, metrics
+    # in Prometheus under job="example-app-production/example-app".
+    - name: NODE_OPTIONS
+      value: --import ./instrumentation.js
+    - name: OTEL_SERVICE_NAME
+      value: example-app
+    # Both environments report as service example-app. This attribute and the
+    # namespace keep them apart in Tempo and Grafana.
+    - name: OTEL_RESOURCE_ATTRIBUTES
+      value: deployment.environment.name=production
+    - name: OTEL_EXPORTER_OTLP_ENDPOINT
+      value: http://opentelemetry-collector.monitoring.svc.cluster.local:4318
+    - name: OTEL_EXPORTER_OTLP_PROTOCOL
+      value: http/protobuf
+    # Only what the app uses. The default set also loads fs, dns and net,
+    # which add a span for every file read and socket.
+    - name: OTEL_NODE_ENABLED_INSTRUMENTATIONS
+      value: http,express,pg
+    # The app logs with console.log, which the SDK does not pick up anyway.
+    # Logs keep going through fluent-bit to OpenSearch.
+    - name: OTEL_LOGS_EXPORTER
+      value: none

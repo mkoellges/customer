@@ -1,0 +1,24 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: example-app
+spec:
+  parentRef:
+    name: edge
+    namespace: kgateway-system
+    kind: Gateway
+    group: gateway.networking.k8s.io
+  listeners:
+    - name: manni-https
+      protocol: HTTPS
+      port: 443
+      hostname: manni.test.she-test.com
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - group: ""
+            kind: Secret
+            name: app-staging-manni-tls
+      allowedRoutes:
+        namespaces:
+          from: Same

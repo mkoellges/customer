@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: app-staging-manni-cert
+spec:
+  secretName: app-staging-manni-tls
+  issuerRef:
+    name: ca-selfsinged
+    kind: ClusterIssuer
+  commonName: manni.test.she-test.com
+  dnsNames:
+    - manni.test.she-test.com
+  duration: 8760h # 1 year
+  renewBefore: 360h # 15 days

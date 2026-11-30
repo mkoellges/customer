@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anmelden · example-app</title>
+  <link rel="stylesheet" href="style.css?v=4.1.0">
+</head>
+<body>
+  <div class="wrapper flat">
+    <div class="page login">
+      <img class="login-logo" src="logo.png" alt="">
+      <h1>Anmelden</h1>
+      <div class="meta" id="meta"></div>
+      <div class="notice" id="notice" hidden></div>
+      <form class="edit" id="login-form">
+        <label>Benutzername<input name="login" type="text" autocomplete="username" required autofocus></label>
+        <label>Passwort<input name="passwort" type="password" autocomplete="current-password" required></label>
+        <div class="actions"><button class="act" type="submit">Anmelden</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="login.js?v=4.1.0"></script>
+</body>
+</html>

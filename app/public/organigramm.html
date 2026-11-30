@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organigramm · example-app</title>
+  <link rel="stylesheet" href="style.css?v=4.1.0">
+</head>
+<body>
+  <div class="wrapper flat">
+    <nav id="nav"></nav>
+    <div class="page viz">
+      <h1>Organigramm</h1>
+      <div class="meta" id="meta"></div>
+      <div class="notice" id="notice" hidden></div>
+      <p class="hint">Wer in welcher Organisationseinheit arbeitet, gruppiert nach Ebene.
+         Die Daten enthalten keine Vorgesetzten-Beziehung, deshalb zeigt die Seite
+         Zugehörigkeit und keine Berichtswege.</p>
+      <div id="org"></div>
+    </div>
+  </div>
+  <script src="organigramm.js?v=4.1.0"></script>
+  <script src="about.js?v=4.1.0"></script>
+  <script type="module" src="nav.js?v=4.1.0"></script>
+</body>
+</html>

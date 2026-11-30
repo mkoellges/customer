@@ -1,0 +1,22 @@
+{
+  "name": "example-app",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Staff data maintenance and salary report for the kind dev cluster",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "bash test/run-tests.sh",
+    "test:container": "bash test/container.sh"
+  },
+  "dependencies": {
+    "@opentelemetry/auto-instrumentations-node": "^0.81.0",
+    "@opentelemetry/instrumentation": "^0.223.0",
+    "@opentelemetry/sdk-node": "^0.223.0",
+    "express": "^5.1.0",
+    "pg": "^8.13.0"
+  }
+}

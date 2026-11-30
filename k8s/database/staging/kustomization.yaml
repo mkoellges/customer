@@ -1,0 +1,8 @@
+# No namespace field on purpose. Every resource here carries namespace:
+# databases itself, because the Database resource has to sit beside its CNPG
+# Cluster and the seed job needs manni's secret, which lives there. A namespace
+# transformer would rewrite all three and break the cluster reference.
+resources:
+  - database.yaml
+  - schema-configmap.yaml
+  - seed-job.yaml

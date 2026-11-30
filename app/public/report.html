@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auswertung · example-app</title>
+  <link rel="stylesheet" href="style.css?v=4.1.0">
+</head>
+<body>
+  <div class="wrapper flat">
+    <nav id="nav"></nav>
+    <div class="page viz">
+      <h1>Auswertung</h1>
+      <div class="meta" id="meta"></div>
+      <div class="notice" id="notice" hidden></div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="chart">
+        <h2>Personalkosten pro Jahr nach Abteilung</h2>
+        <p class="hint">Summe aus Monatsgehalt mal Anzahl Auszahlungsmonate. Balken zeigen an,
+           Zahl am Ende nennt den Wert.</p>
+        <div id="chart-abteilung"></div>
+        <details>
+          <summary>Zahlen anzeigen</summary>
+          <div id="table-abteilung"></div>
+        </details>
+      </div>
+
+      <div class="chart">
+        <h2>Monatsgehalt im Verhältnis zum Band, nach Position</h2>
+        <p class="hint">Die graue Klammer ist das Gehaltsband der Position, der rote Punkt das
+           durchschnittliche Monatsgehalt. Beides in Euro pro Monat, gemeinsame Achse.</p>
+        <div id="chart-position"></div>
+        <details>
+          <summary>Zahlen anzeigen</summary>
+          <div id="table-position"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+  <script src="charts.js?v=4.1.0"></script>
+  <script src="about.js?v=4.1.0"></script>
+  <script type="module" src="nav.js?v=4.1.0"></script>
+</body>
+</html>

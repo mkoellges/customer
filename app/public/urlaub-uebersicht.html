@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Übersicht · example-app</title>
+  <link rel="stylesheet" href="style.css?v=4.1.0">
+</head>
+<body>
+  <div class="wrapper flat">
+    <nav id="nav"></nav>
+    <div class="page viz">
+      <h1>Urlaub im Jahresverlauf</h1>
+      <div class="meta" id="meta"></div>
+      <div class="notice" id="notice" hidden></div>
+
+      <div class="chart">
+        <h2>Urlaub im Jahresverlauf</h2>
+        <p class="hint">Eine Zeile je Mitarbeiter, nach Abteilung gruppiert. Die Achse ist
+           das Kalenderjahr. Rechts steht der Resturlaub, also Anspruch plus Übertrag
+           minus aller Zeiträume, geplante eingerechnet.</p>
+        <div class="chart-bar">
+          <label class="pick">Jahr
+            <select id="urlaub-jahr"></select>
+          </label>
+          <ul class="c-legend">
+            <li><span class="sw sw-genommen"></span>genommen</li>
+            <li><span class="sw sw-geplant"></span>genehmigt oder geplant</li>
+          </ul>
+        </div>
+        <div class="kpis" id="urlaub-kpis"></div>
+        <div id="chart-urlaub"></div>
+        <details>
+          <summary>Zahlen anzeigen</summary>
+          <div id="table-urlaub"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+  <script src="charts.js?v=4.1.0"></script>
+  <script src="about.js?v=4.1.0"></script>
+  <script type="module" src="nav.js?v=4.1.0"></script>
+</body>
+</html>

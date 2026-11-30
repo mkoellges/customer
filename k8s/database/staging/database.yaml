@@ -1,0 +1,21 @@
+# Second database in the postgresql-01 cluster, used for example-app test data.
+# Created declaratively so ArgoCD sees it as a resource with a status, instead
+# of it appearing as a side effect of a CREATE DATABASE inside a job.
+#
+# bootstrap.initdb in db-cluster.yaml cannot do this: initdb hooks only run
+# when the cluster is created for the first time, and postgresql-01 is already
+# bootstrapped.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: example-app-test
+  namespace: databases
+spec:
+  name: example-app-test
+  owner: manni
+  cluster:
+    name: postgresql-01
+  # The databases-cnpg application runs with prune: true. "retain" keeps the
+  # database alive if this manifest ever disappears from git, so a stray prune
+  # cannot drop it together with its data.
+  databaseReclaimPolicy: retain

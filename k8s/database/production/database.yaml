@@ -1,0 +1,21 @@
+# The production database for the example-app, next to example-app-test which
+# staging uses. Two databases in one cluster rather than one shared database, so
+# a delete test in staging cannot reach production rows.
+#
+# Created declaratively, so ArgoCD sees it as a resource with a status instead of
+# it appearing as a side effect of a CREATE DATABASE inside a job.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: example-app-prod
+  namespace: databases
+spec:
+  name: example-app-prod
+  owner: manni
+  cluster:
+    name: postgresql-01
+  # The databases-cnpg application runs with prune: true. "retain" keeps the
+  # database alive if this manifest ever disappears from git, so a stray prune
+  # cannot drop it together with its data. That matters more here than it does
+  # for the test database.
+  databaseReclaimPolicy: retain

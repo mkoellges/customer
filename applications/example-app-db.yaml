@@ -1,0 +1,51 @@
+# The database objects for the example-app: the database itself, its schema and
+# the job that seeds it. They live in this repository because they belong to the
+# app, not to the cluster it happens to run on.
+#
+# They need their own Applications rather than joining the app overlays, for two
+# reasons. The resources have to be in namespace databases, because the Database
+# resource must sit beside its CNPG Cluster and the seed job needs manni's
+# secret from there. And the app overlays set a namespace transformer, which
+# would rewrite exactly that and break the cluster reference.
+#
+# No sync ordering against the app on purpose. Sync waves order resources inside
+# one Application, not between two. If the app comes up first its pods answer 503
+# on readiness, stay alive and recover once the tables exist.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: staging-db
+  namespace: customer
+spec:
+  project: customer
+  source:
+    repoURL: https://gitlab.com/she-ag/tools/kind/customer.git
+    targetRevision: mkoellges
+    path: k8s/database/staging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: databases
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: production-db
+  namespace: customer
+spec:
+  project: customer
+  source:
+    repoURL: https://gitlab.com/she-ag/tools/kind/customer.git
+    targetRevision: mkoellges
+    path: k8s/database/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: databases
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

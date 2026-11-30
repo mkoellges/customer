@@ -2,10 +2,33 @@ resources:
   - ../../base
   - namespace.yaml
   - http-route.yaml
+  - certificate.yaml
+  - listenerset.yaml
+  - http-route-manni.yaml
+  - db-secret.yaml
+  - session-secret.yaml
 
 configMapGenerator:
   - name: example-app
     literals:
       - STAGE="STAGING"
+
+# Only the tag changes. The image itself carries nothing environment specific,
+# so staging and production run the same build and differ in this line alone.
+images:
+  - name: mkoellges/example
+    newTag: 4.1.0
+
+# Everything the Node app needs on top of the base deployment, kept in this
+# overlay so staging can move to a new tag without dragging production along.
+patches:
+  - target:
+      kind: Deployment
+      name: example-app
+    path: deployment-patch.yaml
+  - target:
+      kind: Service
+      name: my-nginx
+    path: service-patch.yaml
 
 namespace: example-app-staging

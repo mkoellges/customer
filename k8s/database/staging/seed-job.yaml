@@ -1,0 +1,114 @@
+# Applies the example-app-test schema and test rows.
+#
+# Runs as an ArgoCD PostSync hook, so it starts after the Database resource has
+# been applied. The SQL is idempotent, so firing on every sync is harmless.
+#
+# It connects as manni on purpose. PostgreSQL gives table ownership to whoever
+# runs CREATE TABLE, all seven tables have to belong to manni, and only their
+# owner can grant rights on them, which this job does after applying the schema.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: example-app-test-seed
+  namespace: databases
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: dockerhub-secret
+      containers:
+        - name: seed
+          # Same image as the cluster runs. psql is already inside, so nothing
+          # has to be installed at runtime, and the image is already pulled.
+          image: ghcr.io/cloudnative-pg/postgresql:16.3
+          env:
+            - name: PGHOST
+              value: postgresql-01-rw
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: example-app-test
+            - name: PGSSLMODE
+              value: require
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-01-manni-password
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-01-manni-password
+                  key: password
+            - name: APP_ROLE
+              value: example_app
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+
+              # ArgoCD having applied the Database resource is not the same as
+              # the operator having created the database. Wait for it.
+              echo "Waiting for database $PGDATABASE on $PGHOST ..."
+              for i in $(seq 1 30); do
+                if psql -qtAXc 'select 1' >/dev/null 2>&1; then
+                  echo "Database is reachable."
+                  break
+                fi
+                echo "  not reachable yet ($i/30), retrying in 5s..."
+                sleep 5
+              done
+              psql -qtAXc 'select 1' >/dev/null \
+                || { echo "Database $PGDATABASE never became reachable"; exit 1; }
+
+              # This job grants to $APP_ROLE below, and CNPG creates that
+              # role from the Cluster manifest. Both happen in the same sync, so
+              # wait rather than grant to a role that is not there yet.
+              echo "Waiting for role $APP_ROLE ..."
+              for i in $(seq 1 30); do
+                if [ "$(psql -qtAXc "select count(*) from pg_roles where rolname = '$APP_ROLE'")" = "1" ]; then
+                  echo "Role is there."
+                  break
+                fi
+                echo "  not there yet ($i/30), retrying in 5s..."
+                sleep 5
+              done
+              [ "$(psql -qtAXc "select count(*) from pg_roles where rolname = '$APP_ROLE'")" = "1" ] \
+                || { echo "Role $APP_ROLE never appeared, check the Cluster manifest"; exit 1; }
+
+              # One transaction, stop on the first error. A failure leaves no
+              # half-built schema behind.
+              psql -q -1 -v ON_ERROR_STOP=1 -f /sql/init.sql
+
+              # The grant lives here, not in init.sql, so the SQL is identical
+              # for staging and production and cannot drift. manni owns the
+              # tables and is the only role that can hand out rights on them.
+              # DML only: the app changes rows, the schema comes from git.
+              psql -q -v ON_ERROR_STOP=1 -c \
+                "GRANT SELECT, INSERT, UPDATE, DELETE
+                    ON abteilung, job, personal, gehalt, urlaubsanspruch, urlaub, benutzer
+                    TO $APP_ROLE"
+              echo "granted DML on seven tables to $APP_ROLE"
+
+              echo "abteilung:       $(psql -qtAXc 'select count(*) from abteilung') rows"
+              echo "job:             $(psql -qtAXc 'select count(*) from job') rows"
+              echo "personal:        $(psql -qtAXc 'select count(*) from personal') rows"
+              echo "gehalt:          $(psql -qtAXc 'select count(*) from gehalt') rows"
+              echo "urlaubsanspruch: $(psql -qtAXc 'select count(*) from urlaubsanspruch') rows"
+              echo "urlaub:          $(psql -qtAXc 'select count(*) from urlaub') rows"
+              echo "benutzer:        $(psql -qtAXc 'select count(*) from benutzer') rows"
+              echo "Seed done."
+          volumeMounts:
+            - name: schema
+              mountPath: /sql
+              readOnly: true
+      volumes:
+        - name: schema
+          configMap:
+            name: example-app-test-schema

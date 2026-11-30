@@ -2,10 +2,36 @@ resources:
   - ../../base
   - namespace.yaml
   - http-route.yaml
+  - db-secret.yaml
+  - session-secret.yaml
 
 configMapGenerator:
   - name: example-app
     literals:
       - STAGE="PRODUCTION"
+
+# The same build as staging. The image carries nothing environment specific, so
+# the two differ in this tag alone, and right now not even in that: 4.1.0 has run
+# in staging and was moved here afterwards.
+#
+# 4.x needs the benutzer, urlaubsanspruch and urlaub tables. They come from
+# k8s/database/production, which is identical to the staging schema except for
+# the role named in its GRANT, and from the production session secret.
+images:
+  - name: mkoellges/example
+    newTag: 4.1.0
+
+# Same shape as the staging overlay: the base deployment still describes the old
+# static nginx, and everything the Node app needs is patched in here rather than
+# in base, so the two environments can carry different tags.
+patches:
+  - target:
+      kind: Deployment
+      name: example-app
+    path: deployment-patch.yaml
+  - target:
+      kind: Service
+      name: my-nginx
+    path: service-patch.yaml
 
 namespace: example-app-production
