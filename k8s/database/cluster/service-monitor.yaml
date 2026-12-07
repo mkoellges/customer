@@ -2,7 +2,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: postgresql-01
-  namespace: monitoring
+  namespace: databases
   labels:
     release: kube-prometheus-stack
 spec:

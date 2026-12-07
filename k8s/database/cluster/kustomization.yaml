@@ -1,6 +1,5 @@
 # The complete application-owned PostgreSQL cluster lives here. Every resource
-# carries its own namespace because the ServiceMonitor belongs to monitoring
-# while the CNPG resources and credentials belong to databases.
+# carries its own namespace within the customer project's allowed destinations.
 resources:
   - backup-schedules.yaml
   - cluster.yaml
