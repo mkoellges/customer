@@ -82,10 +82,10 @@ spec:
 
       s3Credentials:
         accessKeyId:
-          name: postgresql-01-s3-creds-v2
+          name: postgresql-01-s3-creds
           key: accessKeyId
         secretAccessKey:
-          name: postgresql-01-s3-creds-v2
+          name: postgresql-01-s3-creds
           key: secretAccessKey
 
       wal:
