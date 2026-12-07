@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: app-staging-manni-tls
   issuerRef:
-    name: ca-selfsinged
+    name: staging-ca-v2
     kind: ClusterIssuer
   commonName: manni.test.koellgma.de
   dnsNames:
