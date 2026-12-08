@@ -195,6 +195,9 @@ beside its CNPG `Cluster`, and the seed job needs the credentials of `manni`, wh
 owns the tables. That is also why they are not part of the app overlays: those
 set a namespace transformer that would rewrite it.
 
+See the [PostgreSQL backup runbook](k8s/database/cluster/README.md) to start a
+manual full backup and check its status.
+
 The two schemas are identical. The seed job issues the `GRANT`, using the role
 from its `APP_ROLE` variable, so the SQL cannot drift between the environments. A
 test compares the two ConfigMaps.
