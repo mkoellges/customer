@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: postgresql-01
 spec:
-  instances: 1
+  instances: 2
   # Keep PostgreSQL on major 16 while following the latest supported patch.
   # The explicit system/bookworm variant retains in-core Barman Cloud support.
   imageName: ghcr.io/cloudnative-pg/postgresql:16.15-system-bookworm
